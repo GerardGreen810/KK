@@ -1,0 +1,290 @@
+<?php
+// 1. Configurar y Abrir la Sesión
+// Esto garantiza que se lea la cookie de sesión del portal.
+session_set_cookie_params(['path' => '/', 'samesite' => 'Lax']);
+session_start();
+
+// Asumimos que la carpeta del portal es '..'.
+$portal_index_path = 'index.php';
+
+// 2. *** CONTROL DE ACCESO CRÍTICO ***
+// Si no existe la sesión 'usuario', redirigimos inmediatamente al portal para forzar el login.
+if (!isset($_SESSION['usuario'])) {
+    header("Location: " . $portal_index_path); 
+    exit;
+}
+
+// 3. Recuperar datos adicionales (Nickname y User ID)
+// Incluimos la conexión para obtener el nickname.
+include("conexion.php");
+
+// Las variables de sesión ya están garantizadas aquí.
+$username_id = $_SESSION['usuario'];
+// Asumimos que 'user_id' se guarda en login/register.php
+$user_id = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 0; 
+$current_nickname = $username_id; // Valor por defecto (si no encuentra el nickname, usa el username)
+
+try {
+    $stmt_user = $pdo->prepare("SELECT nickname FROM users WHERE username = ? LIMIT 1");
+    $stmt_user->execute([$username_id]);
+    $user_data = $stmt_user->fetch();
+
+    if ($user_data) {
+        $current_nickname = $user_data['nickname'];
+    }
+} catch (PDOException $e) {
+    error_log("Error al buscar nickname en la página del juego: " . $e->getMessage());
+}
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Coathli's Faith</title>
+  
+  <link rel="stylesheet" href="../CSS/styles.css">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+  <div id="noSessionModal" class="confirm-modal" style="display:none;">
+    <div class="confirm-modal-backdrop"></div>
+    <div class="confirm-modal-content">
+      <h3 class="confirm-modal-title">Acceso Restringido</h3>
+      <p class="confirm-modal-text">No se ha detectado una sesión iniciada en el portal oficial. Necesitas iniciar sesión para poder jugar y guardar tu progreso.</p>
+      <div class="confirm-modal-actions">
+        <button id="btnAuthRedirect" class="confirm-btn confirm-btn--ok" style="background-color: #b31b1b; border-color: #b31b1b;">
+          Ir a Iniciar Sesión
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="authContainer" style="position: fixed; top: 12px; right: 12px; z-index:10000;">
+    <span id="authLabel" class="auth-status-text">Cargando sesión...</span>
+  </div>
+  
+
+  <button id="btnSonido" class="boton-sonido">
+    <i id="iconoSonido" class="fas fa-volume-mute"></i>
+  </button>
+
+  <audio id="pasosSFX" src="../sfx/PasosSFX25.mp3" preload="auto"></audio>
+
+  <audio id="musicaInicio" loop muted>
+    <source src="../musica/Tema_Inicio.mp3" type="audio/mp3">
+    Tu navegador no soporta audio.
+  </audio>
+
+  <audio id="musicaAmbiente" loop muted>
+    <source src="../musica/musica_Ambiental.mp3" type="audio/mp3">
+    Tu navegador no soporta audio.
+  </audio>
+
+
+  <video id="backgroundVideoInicio1" autoplay muted loop>
+    <source src="../videos/Inicio1-an1.mp4" type="video/mp4">
+    Tu navegador no soporta video.
+  </video>
+
+  <button id="btnSkipCinematica" class="skip-cinematic-btn" style="display:none;">
+    Saltar &raquo;
+  </button>
+
+
+  <div id="transicionInicio"></div>
+  
+
+  <div id="menuInicio1">
+
+    <a href="../pagina/index.php" class="logoInicio-link" title="Volver a la Página Oficial">
+      <img src="../img/Logo.png" alt="Logo de Coatli's Faith" class="logoInicio-icon">
+      <span class="logoInicio-text">Página Oficial</span>
+    </a>
+
+      <h1 id="titulo">Coatli's Faith</h1>
+
+      <div class="menu-buttons">
+        <button onclick="jugar()">Jugar</button>
+        <button onclick="creditos()">Creditos</button>
+      </div>
+    </div>
+
+    <div id="startOverlay" class="start-overlay">
+      <div id="startOverlayContent" class="start-overlay_content">
+        <div id="startOverlayPrompt" class="start-overlay_prompt">Presiona "E" o haz click para continuar</div>
+      </div>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay" aria-hidden="true" role="dialog" aria-label="Pantalla de carga">
+      <div class="loading-overlay_backdrop" aria-hidden="true"></div>
+
+      <div class="loading-overlay_content" role="status" aria-live="polite">
+        <img id="loadingOverlayGif" src="../img/loadingOverlay-Flower1.gif" alt="Animación de carga" />
+
+        <div id="loadingOverlayText" class="loading-text">Cargando</div>
+      </div>
+  </div>
+
+
+<div id="menuInicio2" style="display:none; text-align:center; z-index:1;">
+    <div id="inicio2_container" class="inicio2-container">
+      <img id="inicio2_bg_img" src="../img/inicio2_bg.png" alt="Menú" />
+
+      <img id="inicio2_leaf1" class="inicio2-leaf" 
+          src="../img/inicio2_op1.png" 
+          data-normal="../img/inicio2_op1.png" 
+          data-hover="../img/inicio2_op1_on.png"
+          alt="Continuar"/>
+
+      <img id="inicio2_leaf2" class="inicio2-leaf" 
+          src="../img/inicio2_op2.png" 
+          data-normal="../img/inicio2_op2.png" 
+          data-hover="../img/inicio2_op2_on.png"
+          alt="Nueva partida"/>
+
+      <img id="inicio2_leaf3" class="inicio2-leaf" 
+        src="../img/inicio2_op3_disabled.png" 
+        style="pointer-events: none;"
+        data-normal="../img/inicio2_op3.png" 
+        data-hover="../img/inicio2_op3_on.png"
+        alt="Capítulos"/>
+
+      <img id="inicio2_overlay" src="../img/inicio2_overlay.png" alt="Overlay decorativo" />
+    </div>
+  </div>
+
+
+  <div id="confirmNuevaPartidaModal" class="confirm-modal" style="display:none;">
+    <div class="confirm-modal-backdrop"></div>
+    <div class="confirm-modal-content">
+      <h3 class="confirm-modal-title">¿Iniciar Nueva Partida?</h3>
+      <p class="confirm-modal-text">Tu progreso anterior se borrará permanentemente. No podrás recuperarlo.</p>
+      <div class="confirm-modal-actions">
+        <button id="btnConfirmNuevaPartida_Cancel" class="confirm-btn confirm-btn--cancel">Cancelar</button>
+        <button id="btnConfirmNuevaPartida_OK" class="confirm-btn confirm-btn--ok">Confirmar</button>
+      </div>
+    </div>
+  </div>
+  <div id="confirmChapter1Modal" class="confirm-modal" style="display:none;">
+     <div class="confirm-modal-backdrop"></div>
+    <div class="confirm-modal-content">
+      <h3 class="confirm-modal-title">Comenzar "Capítulo 1"</h3>
+      <p class="confirm-modal-text">Tu progreso anterior se borrará permanentemente. ¿Estás seguro de querer comenzar?</p>
+      <div class="confirm-modal-actions">
+        <button id="btnConfirmChapter1_Cancel" class="confirm-btn confirm-btn--cancel">Cancelar</button>
+        <button id="btnConfirmChapter1_OK" class="confirm-btn confirm-btn--ok">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="menuInicio3" style="display:none; position:fixed; inset:0; z-index:60; align-items:center; justify-content:center;">
+     <img id="menuInicio3_bg" src="../img/inicio3_bg.png" alt="Episodios fondo"
+         style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:61; user-select:none; -webkit-user-drag:none;" />
+    <div id="inicio3_container" style="position:relative; z-index:70; width:100%; height:100vh; overflow:hidden; box-sizing:border-box; pointer-events:auto;">
+    
+      <img id="inicio3_cap1" class="inicio3-chapter-img" 
+           src="../img/inicio3_Cap1.png" 
+           data-normal="../img/inicio3_Cap1.png" 
+           data-hover="../img/inicio3_Cap1.png" 
+           alt="Capítulo 1"/>
+      
+           <img id="inicio3_cap2" class="inicio3-chapter-img" 
+           src="../img/inicio3_Cap2.png" 
+           data-normal="../img/inicio3_Cap2.png" 
+           data-hover="../img/inicio3_Cap2.png"
+           alt="Capítulo 2"/>
+    
+           <img id="inicio3_cap3" class="inicio3-chapter-img" 
+           src="../img/inicio3_Cap3.png" 
+           data-normal="../img/inicio3_Cap3.png" 
+           data-hover="../img/inicio3_Cap3.png"
+           alt="Capítulo 3"/>
+    </div>
+    <button id="btnCerrarEpisodios" class="btn-volver">Volver</button>
+  </div>
+
+  <button id="btnSalirEsquina" class="btn-volver" style="display:none">Volver</button>
+
+
+
+  <video id="cinematica1">
+    <source src="../videos/cinematica-inicio.mp4" type="video/mp4">
+    Tu navegador no soporta video.
+  </video>
+
+  <div id="escenario" style="display:none;">
+    <div id="personaje-contenedor">
+      <img id="personaje" src="../characters/coatli-parada.png" alt="Coatli">
+      <video id="personajeCamina" loop muted>
+        <source src="../characters/coatli-caminando.webm">
+      </video>
+    </div>
+    <div id="mensajeE">Interactuar "E"</div>
+    <div id="mensajeE_slides" style="display:none;">Continuar "E"</div>
+    <div id="dialogBox" class="dialogo" style="display:none;">
+      <div id="dialogSpeaker" style="font-weight:700; margin-bottom:6px;"></div>
+      <div id="dialogText"></div>
+      <div id="dialogHint" style="font-size:12px; opacity:0.85; margin-top:8px; text-align:right;">Presiona "E" para continuar</div>
+    </div>
+  </div>
+
+
+  <div id="btnGuardarPartida" class="save-button-container" style="display:none;">
+    <img src="../img/collarGuardado.png" alt="Guardar partida" class="save-button-icon"/>
+    <div class="save-button-text">GUARDAR</div>
+  </div>
+
+
+  <button id="btnSalirJuego" class="btn-salir-juego" style="display:none;">
+    <i class="fas fa-arrow-left"></i>
+  </button>
+
+  <div id="confirmSalirJuegoModal" class="confirm-modal" style="display:none;">
+     <div class="confirm-modal-backdrop"></div>
+    <div class="confirm-modal-content">
+      <h3 class="confirm-modal-title">¿Salir al Menú?</h3>
+      <p class="confirm-modal-text">Tu progreso no guardado se perderá. Asegúrate de guardar la partida antes de salir.</p>
+      <div class="confirm-modal-actions">
+        <button id="btnConfirmSalirJuego_Cancel" class="confirm-btn confirm-btn--cancel">Cancelar</button>
+        <button id="btnConfirmSalirJuego_OK" class="confirm-btn confirm-btn--ok">Salir</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Variables de Sesión Inyectadas desde PHP.
+     * Si llegamos aquí, la sesión SIEMPRE está activa.
+     */
+    const SESSION_IS_ACTIVE = true;
+    const PLAYER_USERNAME = "<?php echo htmlspecialchars($username_id); ?>";
+    const PLAYER_NICKNAME = "<?php echo htmlspecialchars($current_nickname); ?>";
+    const PLAYER_DB_ID = "<?php echo htmlspecialchars($user_id); ?>";
+    const PORTAL_REDIRECT_URL = "<?php echo $portal_index_path; ?>";
+
+    // Opcional: Actualizar el estado de la UI al cargar
+    document.addEventListener('DOMContentLoaded', () => {
+        const authLabel = document.getElementById('authLabel');
+        if (authLabel) {
+            authLabel.textContent = `Sesión: ${PLAYER_NICKNAME}`;
+            authLabel.style.color = '#76ff03'; // Color verde de éxito
+        }
+    });
+
+  </script>
+  
+  <script src="../JAVASCRIPT/dialogManager.js"></script>
+  <script src="../JAVASCRIPT/actsManager.js"></script>
+  <script src="../JAVASCRIPT/assetsLoader.js"></script>
+  <script src="../JAVASCRIPT/auth.js"></script>
+
+  <script src="../JAVASCRIPT/scriptCleaned.js"></script>
+  <script src="../JAVASCRIPT/saveManager.js"></script>
+
+  <script src="../JAVASCRIPT/scriptLoading.js"></script>
+
+</body>
+</html>

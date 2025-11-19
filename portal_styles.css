@@ -1,0 +1,608 @@
+:root {
+  --bg: #0b0b0d;
+  --bg-alt: #121216;
+  --text: #e5e5e8;
+  --muted: #a9a9b3;
+  --accent: #b31b1b; /* rojo ritual */
+  --accent-2: #bf8f2e; /* dorado místico */
+  --card: #16171c;
+  --border: #242a;
+  
+  /* Sombra */
+  --shadow-color: rgba(0, 0, 0, 0.5);
+  --shadow-glow-red: rgba(255, 50, 50, 0.5);
+  --shadow-glow-gold: rgba(255, 200, 100, 0.4);
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+}
+
+html, body { 
+  margin: 0; 
+  padding: 0; 
+  background: var(--bg); 
+  color: var(--text); 
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; 
+}
+
+h1, h2, h3, h4, h5 { 
+  font-family: Cinzel, serif; 
+  letter-spacing: 0.5px; 
+  text-shadow: 0 1px 3px var(--shadow-color);
+}
+
+a { 
+  color: var(--accent-2); 
+  text-decoration: none; 
+  transition: color 0.2s ease;
+}
+a:hover { text-decoration: underline; color: var(--text); }
+
+/* -------------------------------------------------------
+HEADER
+------------------------------------------------------- */
+.site-header { 
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 70px; 
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  background: rgba(11, 11, 13, 0.8);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  z-index: 1000;
+  transition: background 0.3s ease;
+}
+
+main {
+  padding-top: 80px; 
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo { width: 40px; height: 40px; }
+
+.nav a { 
+  margin: 0 8px; 
+  padding: 8px 10px; 
+  border-radius: 6px; 
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.nav a:hover:not(.active) {
+  background: var(--border);
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* PRIMARIO (rojo ritual) */
+.btn.primary,
+.nav a.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* -------------------------------------------------------
+✨ BOTONES UNIFICADOS (tipo Logout)
+------------------------------------------------------- */
+
+.btn { 
+  display: inline-block; 
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--bg-alt); 
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 2px solid var(--border);
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  color: var(--text);
+  transform: scale(1);
+  text-align: center;
+}
+
+
+/* SECUNDARIO (dorado místico) */
+.btn.secondary {
+  background: var(--bg-alt);
+  color: var(--accent-2);
+  border-color: var(--accent-2);
+}
+
+/* OUTLINE */
+.btn.outline {
+  background: var(--bg-alt);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* HOVERS */
+.btn:hover { 
+  filter: brightness(1.05);
+  transform: scale(1.02);
+  text-decoration: none;
+}
+
+/* Hover rojo */
+.btn.primary:hover {
+  box-shadow: 0 0 18px var(--shadow-glow-red);
+  filter: brightness(1.1);
+}
+
+/* Hover dorado */
+.btn.secondary:hover {
+  box-shadow: 0 0 18px var(--shadow-glow-gold);
+}
+
+/* Outline relleno */
+.btn.outline:hover {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  box-shadow: 0 0 18px var(--shadow-glow-red);
+}
+
+/* Botones pequeños */
+.btn.small {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+/* -------------------------------------------------------
+SECCIONES, HERO, CARDS
+------------------------------------------------------- */
+
+.section { display: none; padding: 24px; max-width: 1200px; margin: 0 auto; }
+.section.visible { display: block; }
+
+.hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center; padding: 12px 0 24px; }
+.hero-text h2 { 
+  font-size: 40px; 
+  margin: 0 0 10px; 
+  text-shadow: 0 2px 8px var(--shadow-glow-red);
+}
+
+.hero-media video, .hero-media img { 
+  width: 100%; 
+  border-radius: 10px; 
+  border: 1px solid var(--border); 
+  background: #000; 
+  box-shadow: 0 10px 30px var(--shadow-color);
+}
+
+.grid.three { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 16px; }
+
+.card { 
+  background: var(--card); 
+  border: 1px solid var(--border); 
+  border-radius: 10px; 
+  padding: 16px; 
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: 0 4px 10px var(--shadow-color);
+  overflow: hidden; 
+}
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 25px var(--shadow-color);
+}
+.card:hover img {
+  transform: scale(1.05);
+}
+
+.card img { 
+  width: 100%; 
+  border-radius: 8px; 
+  transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* -------------------------------------------------------
+MULTIMEDIA
+------------------------------------------------------- */
+
+.media-grid { 
+  display: grid; 
+  grid-template-columns: 1fr 1fr; 
+  gap: 12px; 
+}
+
+.media-grid img,
+.media-grid video {
+  width: 100%; 
+  border-radius: 8px; 
+  border: 1px solid var(--border); 
+  background: #000; 
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.media-grid img {
+  height: 450px; 
+  object-fit: contain;
+}
+
+.media-grid video { 
+  grid-column: span 2;
+}
+
+.media-grid img:hover, 
+.media-grid video:hover {
+  transform: scale(1.03);
+  box-shadow: 0 5px 20px var(--shadow-glow-gold);
+}
+
+/* -------------------------------------------------------
+FORMULARIOS / INPUTS
+------------------------------------------------------- */
+
+.newsletter { margin: 24px 0; padding: 16px; background: var(--bg-alt); border: 1px solid var(--border); border-radius: 10px; }
+.newsletter form { display: flex; gap: 10px; }
+.newsletter input[type="email"],
+.login-box input[type="text"],
+.login-box input[type="password"],
+#community-modal input[type="password"] {
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-alt);
+  color: var(--text);
+  font-size: 16px;
+  width: 100%;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.newsletter input[type="email"]:focus,
+.login-box input:focus,
+#community-modal input:focus {
+  outline: none;
+  border-color: var(--accent-2);
+  box-shadow: 0 0 10px rgba(191, 143, 46, 0.5); /* dorado suave */
+}
+
+.login-box {
+  max-width: 400px;
+  margin: 30px auto;
+  padding: 30px;
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px var(--shadow-color);
+}
+.login-box form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 20px;
+}
+.login-box .btn {
+  width: 100%;
+  margin-top: 10px;
+}
+.form-footer {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+}
+.form-footer a {
+  font-weight: 600;
+}
+
+/* -------------------------------------------------------
+FOOTER
+------------------------------------------------------- */
+
+.site-footer {
+  background: var(--bg-alt);
+  border-top: 1px solid var(--border);
+  padding: 24px 24px 12px;
+  text-align: center;
+  color: var(--muted);
+}
+.footer-grid {
+  display: flex;
+  justify-content: space-between;
+  max-width: 1200px;
+  margin: 0 auto 20px;
+  text-align: left;
+}
+.footer-grid h5 {
+  color: var(--text);
+  margin-top: 0;
+}
+.footer-grid ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.footer-grid a {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.footer-grid a:hover {
+  color: var(--accent-2);
+  text-decoration: none;
+}
+.site-footer small {
+  display: block;
+  padding: 12px 24px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* -------------------------------------------------------
+LORE
+------------------------------------------------------- */
+
+.lore-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; margin-top: 30px; }
+.lore-character { display: flex; gap: 15px; align-items: flex-start; padding: 20px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-alt); transition: all 0.3s ease; overflow: hidden; } 
+.lore-character:hover { border-color: var(--accent); transform: translateY(-5px); } 
+
+.character-image { width: 120px; height: auto; max-height: 180px; object-fit: contain; border-radius: 6px; border: 3px solid var(--accent-2); transition: transform 0.3s ease, box-shadow 0.3s ease; flex-shrink: 0; }
+.lore-character:hover .character-image { transform: scale(1.05); box-shadow: 0 0 15px var(--shadow-glow-gold); }
+
+.character-info h3 { margin: 0 0 10px; font-size: 1.5rem; color: var(--accent); }
+.character-info .toggle-btn { margin-top: 15px; }
+
+.full-description {
+  /* Se usa la clase 'visible' para mostrarlo con JS */
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 0.4s ease-out, opacity 0.4s ease;
+  padding-top: 10px; 
+}
+.full-description.visible {
+  max-height: 500px; /* Un valor grande para la altura del contenido */
+  opacity: 1;
+}
+
+/* Tarjeta de Introducción al Lore */
+.lore-intro-card {
+  padding: 30px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-top: 20px; /* Espacio antes de los personajes */
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.lore-intro-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 40px var(--shadow-glow-gold); /* Resplandor dorado */
+}
+
+.lore-intro-card h3 {
+  font-family: Cinzel, serif;
+  color: var(--accent-2);
+  font-size: 1.8rem;
+  margin-top: 0;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Una pequeña línea decorativa debajo del título */
+.lore-intro-card h3::after {
+  content: "";
+  flex-grow: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--accent-2), transparent);
+  opacity: 0.5;
+}
+
+.lore-intro-card p {
+  color: var(--text);
+  line-height: 1.8; /* Más espacio entre líneas para lectura fácil */
+  font-size: 1.05rem;
+  margin: 0;
+  opacity: 0.9;
+}
+
+
+/* -------------------------------------------------------
+ANIMACIONES
+------------------------------------------------------- */
+
+.animate-fadeUp {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+.animate-fadeUp.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+.animate-fadeIn {
+  opacity: 0;
+  transition: opacity 1s ease-in;
+}
+.animate-fadeIn.in-view {
+  opacity: 1;
+}
+
+/* -------------------------------------------------------
+MODAL DE MENSAJES (Alertas flotantes)
+------------------------------------------------------- */
+#message-modal {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px); /* Inicialmente oculto abajo */
+    transition: transform 0.4s ease-out, opacity 0.4s ease-out;
+    opacity: 0;
+    z-index: 2000;
+    max-width: 90%;
+    min-width: 300px;
+    padding: 15px 20px;
+    border-radius: 8px;
+    border-left: 5px solid; /* para que el color del tipo de error destaque */
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+/* Estado visible: se desliza a su posición (0 en Y) */
+#message-modal.visible {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+/* Estilos de color según el tipo de mensaje */
+#message-modal.error {
+    background: #200d0d; /* Fondo más oscuro para errores */
+    border-color: var(--accent);
+}
+#message-modal.success {
+    background: #0d200d; /* Fondo para éxito */
+    border-color: #3b8e3b;
+}
+#message-modal .icon {
+    font-size: 24px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+#message-modal.error .icon {
+    color: var(--accent); /* Color rojo para el ícono de error */
+}
+#message-modal.success .icon {
+    color: #4CAF50; /* Color verde para el ícono de éxito */
+}
+#message-modal p {
+    margin: 0;
+    flex-grow: 1;
+    font-weight: 600;
+}
+.modal-close-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  padding: 4px;
+  opacity: 0.7;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  position: absolute; /* Para que la X esté en la esquina */
+  top: 10px;
+  right: 12px;
+}
+.modal-close-btn:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* -------------------------------------------------------
+MODAL DE PRIMERA VISITA / NO LOGEADO 
+------------------------------------------------------- */
+#prompt-modal {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: none; /* controlado por JS */
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent-2);
+  border-radius: 8px;
+  padding: 15px 45px 15px 15px; /* Más padding a la derecha para la X */
+  box-shadow: 0 4px 15px var(--shadow-color);
+  z-index: 1500;
+  opacity: 0;
+  transform: translateX(100%);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+#prompt-modal.visible {
+  display: flex; /* Cambiar a flex para mostrarlo */
+  opacity: 1;
+  transform: translateX(0);
+}
+
+#prompt-modal .prompt-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+#prompt-close-btn {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  /* Reutilizamos estilos de la clase modal-close-btn pero solo lo necesario */
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  padding: 4px;
+  opacity: 0.7;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* -------------------------------------------------------
+MODAL GENÉRICO / CONFIRMACIÓN DE ELIMINACIÓN (El Modal Fantasma Revivido)
+------------------------------------------------------- */
+
+#community-modal-overlay { 
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.85); /* Fondo oscuro / blur */
+  /* backdrop-filter: blur(5px); */ /* Si lo deseas, descomenta para blur */
+  display: none; /* Oculto por defecto */
+  align-items: center;
+  justify-content: center;
+  z-index: 3500; 
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+#community-modal-overlay.visible {
+  display: flex;
+  opacity: 1;
+}
+
+#community-modal { 
+  background: var(--card);
+  border: 2px solid var(--accent); /* Borde rojo fuerte para el peligro */
+  border-radius: 12px;
+  padding: 30px;
+  max-width: 420px;
+  width: 90%;
+  box-shadow: 0 0 30px var(--shadow-glow-red); /* Sombra roja de peligro */
+  transform: scale(0.85);
+  opacity: 0;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+}
+
+#community-modal-overlay.visible #community-modal { 
+  transform: scale(1);
+  opacity: 1;
+}
+
+#community-modal .modal-title {
+  color: var(--accent);
+  text-align: center;
+  margin-top: 0;
+  font-size: 1.6rem;
+}
+
+#community-modal .modal-message {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+#community-modal input {
+  margin-bottom: 10px;
+}

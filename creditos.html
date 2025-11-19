@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Créditos — Coathli's Faith</title>
+  <meta name="description" content="Agradecimientos y créditos a los desarrolladores, artistas y colaboradores de Coathli's Faith." />
+  <link rel="preconnect" href="https://fonts.gstatic.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="portal_styles.css" /> 
+  <style>
+    /* Estilos específicos para la página de créditos */
+    .post-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .site-header.compact {
+      justify-content: center;
+      position: static;
+      background: var(--bg);
+      border-bottom: none;
+    }
+    .site-header.compact .brand-link {
+      position: absolute;
+      left: 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .credit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      margin-top: 40px;
+    }
+
+    .credit-list .card {
+      padding: 24px;
+      background: var(--bg-alt);
+    }
+    
+    /* Estilo para las listas de descripción (Nombre, Rol y Descripción) */
+    .credit-role-list dt {
+        font-family: Cinzel, serif;
+        font-size: 1.15em;
+        font-weight: 700;
+        color: var(--accent); /* Rojo ritual para el nombre */
+        margin-top: 20px;
+        margin-bottom: 5px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 5px;
+    }
+
+    .credit-role-list dt:first-of-type {
+        margin-top: 0;
+    }
+
+    .credit-role-list dd {
+        margin-left: 0;
+        margin-bottom: 15px;
+        color: var(--muted);
+        line-height: 1.6;
+    }
+
+    /* Estilo para agradecimientos especiales sin dl */
+    .thanks-list ul {
+        list-style: none;
+        padding: 0;
+    }
+    .thanks-list li {
+        margin-bottom: 10px;
+        color: var(--text);
+        border-left: 3px solid var(--accent-2);
+        padding-left: 10px;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .site-header.compact h1 {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header compact">
+    <a href="index.php" class="brand-link">← Volver al Portal</a>
+    <h1>Créditos</h1>
+  </header>
+
+  <main class="post-container">
+    <section id="credits" class="section visible">
+      <h2 style="text-align: center;"> Créditos y Agradecimientos </h2>
+      <p style="text-align: center; color: var(--muted);">Este proyecto ha sido posible gracias al arduo trabajo, la dedicación y el talento de las siguientes personas y equipos.</p>
+      
+      <div class="credit-list">
+        
+        <article class="card">
+          <h3> Desarrollo y Programación</h3>
+          <dl class="credit-role-list">
+            
+            <dt>Nicolás E. G. – Líder de Programación</dt>
+            <dd>Responsable de construir la base técnica del proyecto, coordinar la lógica interna y asegurarse de que todo funcionara de manera estable. Gracias a su habilidad para estructurar sistemas complejos y resolver problemas con rapidez, el proyecto pudo avanzar de forma segura y organizada.</dd>
+            
+            <dt>Gerard T. B.  – Bug Remover</dt>
+            <dd>El encargado de rastrear errores, ajustar detalles y mantener el funcionamiento suave del proyecto. Su atención al detalle y su persistencia evitaron más de un desastre técnico, garantizando que la experiencia final fuera limpia y estable.</dd>
+            
+          </dl>
+        </article>
+
+        <article class="card">
+          <h3> Arte, Diseño y Sonido</h3>
+          <dl class="credit-role-list">
+            
+            <dt>Nicolás / Nick – Dibujos Digitales</dt>
+            <dd>Aportó ilustraciones y recursos visuales que dieron carácter al proyecto. Su estilo ayudó a definir parte de la estética y a darle personalidad al universo visual.</dd>
+            
+            <dt>Gerard – Arte de Fondo y Escenarios</dt>
+            <dd>Responsable de coordinar y supervisar la dirección artística, así como de crear o pulir varios de los elementos presentes en los escenarios. Su visión estética unificó el proyecto y le dio coherencia visual.</dd>
+            
+            <dt>Sofía – Arte de Fondo y Escenarios</dt>
+            <dd>Realizó modificaciones a los activos visuales y contribuyó a la creación de fondos y elementos que enriquecieron el ambiente del proyecto. Su trabajo aportó profundidad y detalle al apartado artístico.</dd>
+            
+            <dt>Nick – Animaciones</dt>
+            <dd>Encargado del movimiento y dinamismo visual del proyecto. Sus animaciones aportaron vida a los elementos, permitiendo una experiencia más fluida y expresiva.</dd>
+            
+            <dt>Sofía – Animaciones</dt>
+            <dd>Apoyó en la implementación de animaciones adicionales y ajustes visuales, reforzando la identidad gráfica con movimientos suaves y consistentes.</dd>
+
+            <dt>Fabián – Composición Musical</dt>
+            <dd>Responsable del ambiente sonoro. Su música añadió emoción, atmósfera y un toque inmersivo que elevó la experiencia del proyecto.</dd>
+
+            <dt>Nick – Diseño de Interfaz de Usuario (UI)</dt>
+            <dd>Diseñó la cara del proyecto: los menús, botones y elementos interactivos. Su trabajo permitió una navegación clara, estética y fácil de comprender.</dd>
+            
+          </dl>
+        </article>
+
+        <article class="card">
+          <h3> Narrativa y Lore</h3>
+          <dl class="credit-role-list">
+            
+            <dt>Gerard – Escritura de Historia y Lore</dt>
+            <dd>Encargado de dar vida al mundo del proyecto, construir su historia y definir el tono narrativo. Su trabajo guió la identidad del universo y le dio cohesión al contexto y personajes.</dd>
+            
+            <dt>Sofía – Revisión</dt>
+            <dd>Responsable de revisar la coherencia narrativa, corregir detalles y asegurar que la historia encajara con el resto del proyecto. Su mirada crítica fue clave para mantener consistencia y claridad.</dd>
+            
+          </dl>
+        </article>
+
+        <article class="card thanks-list">
+          <h3> Agradecimientos Especiales</h3>
+          <p style="text-align: left; color: var(--text);">A las plataformas y herramientas utilizadas durante el desarrollo, cuyo soporte y funcionalidades hicieron posible la creación de este proyecto.</p>
+          <ul>
+            <li>A nuestros amigos por el apoyo incondicional.</li> 
+            <li>A las herramientas de desarrollo.</li>
+          </ul>
+        </article>
+      </div>
+
+    </section>
+  </main>
+  
+  <footer class="site-footer" style="margin-top: 40px; border-top: 1px solid var(--border);">
+    <small>© 2025 Coathli's Faith</small>
+  </footer>
+
+</body>
+</html>

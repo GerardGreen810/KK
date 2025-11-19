@@ -1,0 +1,912 @@
+/* =================================================================== */
+/* GLOBAL STYLES & FONTS                           */
+/* =================================================================== */
+
+@font-face {
+  font-family: 'NewYork';
+  src: url('../fonts/newyork-webfont.woff2') format('woff2'),
+       url('../fonts/newyork-webfont.woff') format('woff'),
+       url('../fonts/NewYork.otf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Faith Collapsing";
+  src: url("../fonts/faith_collapsing-webfont.woff2") format("woff2"),
+       url("../fonts/faith_collapsing-webfont.woff") format("woff"),
+       url('../fonts/faith_collapsing.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: black;
+  font-family: 'NewYork', 'Arial', 'Sans serif';
+}
+
+/* =================================================================== */
+/* LAYOUT, OVERLAYS & TRANSITIONS                    */
+/* =================================================================== */
+
+/* ---------- Start Overlay (inicio) ---------- */
+#startOverlay {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9500;
+  opacity: 1;
+  transition: opacity 2000ms ease, visibility 2000ms ease;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+#startOverlay.start-overlay--hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 2000ms ease, visibility 0s 2000ms;
+}
+
+.start-overlay_content {
+  text-align: center;
+  pointer-events: none;
+}
+
+#startOverlayPrompt {
+  font-family: "NewYork", serif, Arial;
+  color: #fff;
+  font-size: 28px;
+  line-height: 1;
+  margin-top: 8px;
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 2000ms cubic-bezier(.2,.8,.2,1), transform 2000ms cubic-bezier(.2,.8,.2,1);
+  will-change: opacity, transform;
+  user-select: none;
+  pointer-events: auto;
+}
+
+#startOverlay.start-overlay--visible #startOverlayPrompt {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- Loading overlay ---------- */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 12000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  font-family: inherit;
+}
+
+.loading-overlay.show {
+  display: flex;
+  pointer-events: auto;
+  opacity: 1;
+}
+
+.loading-overlay_backdrop{
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+}
+
+.loading-overlay_content{
+  position: relative;
+  z-index: 12001;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+  padding: 18px;
+  border-radius: 12px;
+  max-width: 80%;
+  transform: translateY(0);
+}
+
+#loadingOverlayGif{
+  width: 120px;
+  height: auto;
+  object-fit: contain;
+  display:block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.loading-text{
+  font-weight:700;
+  font-size:18px;
+  color: #ffffff;
+  letter-spacing: 0.4px;
+  text-align:center;
+  min-width: 6ch;
+}
+
+.loading-overlay.show .loading-overlay__content{
+  animation: overlayEntrance 260ms ease;
+}
+
+/* Ocultar botón de sonido durante overlays */
+.overlay-active #btnSonido,
+.overlay-active .boton-sonido {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Clases de estado de carga */
+.loading-active #titulo {
+  z-index: 11999 !important;
+}
+.loading-active #menuInicio1 { 
+  opacity: 1; 
+}
+
+/* ---------- Transición Desvanecida (Fade) ---------- */
+#transicionInicio {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: black;
+  opacity: 0;
+  z-index: 5;
+  transition: opacity 1s;
+  pointer-events: none;
+}
+
+/* ---------- Videos (Fondo / Cinemática) ---------- */
+#backgroundVideoInicio1,
+#cinematica1 {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+
+#cinematica1 {
+  z-index: 4;
+  display: none;
+}
+
+/* =================================================================== */
+/* UI COMPONENTS                              */
+/* =================================================================== */
+
+/* ---------- Auth Status (Esquina superior derecha) ---------- */
+/* ¡FIX APLICADO! Fondo rojizo oscuro */
+.auth-status-text {
+  font-family: 'NewYork', serif; 
+  font-size: 15px;
+  color: rgb(255, 255, 255);
+  padding: 8px 12px;
+  background: rgba(10, 5, 5, 0.8); /* Fondo rojizo oscuro (como modals) */
+  border: 1px solid rgba(179, 27, 27, 0.3); /* Borde rojo sutil */
+  border-radius: 8px;
+  text-shadow: 0 0 4px rgba(10, 5, 5, 0.8);
+  white-space: nowrap;
+  display: inline-block;
+  user-select: none;
+}
+
+/* ---------- Botones Generales ---------- */
+button,
+input[type="button"],
+input[type="submit"],
+input[type="reset"] {
+  display: block;
+  margin: 5px auto;
+  padding: 8px 12px;
+  font-size: 20px;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  transition: 0.3s;
+  font-family: 'NewYork', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: none;
+  border: none;
+  text-shadow: none;
+  box-shadow: none;
+}
+
+button.inactivo {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ---------- Botones de Autenticación (Texto) ---------- */
+.auth-button,
+#authContainer button,
+#btnAuth {
+  font-family: 'NewYork', Arial, sans-serif;
+  color: #fff !important;
+  text-shadow: none !important;
+  background: none !important;
+  border: none !important;
+  padding: 8px 12px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* ---------- Botón de Sonido ---------- */
+.boton-sonido {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 9999;
+}
+
+/* ---------- Botón Skip Cinemática ---------- */
+.skip-cinematic-btn {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  z-index: 10;
+  background: rgba(0, 0, 0, 0.3);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-family: 'NewYork', Arial, sans-serif;
+  font-size: 16px;
+  text-shadow: none;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s, background-color 0.2s;
+}
+
+.skip-cinematic-btn:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- Botón Volver (Menús) ---------- */
+.btn-volver {
+  font-size: 30px;
+  position: fixed !important;
+  top: 12px !important;
+  left: 15px !important;
+  right: auto !important;
+  bottom: auto !important;
+  z-index: 21000 !important;
+  color: #fff;
+  border: none;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+/* ---------- Botón Salir (En Juego) ---------- */
+.btn-salir-juego {
+  font-family: 'NewYork', Arial, sans-serif;
+  font-size: 30px;
+  position: fixed !important;
+  top: 12px !important;
+  left: 15px !important;
+  right: auto !important;
+  bottom: auto !important;
+  z-index: 21000 !important;
+  color: #fff;
+  border: none;
+  background: none;
+  padding: 8px 12px;
+  cursor: pointer;
+  text-shadow: 1px 1px 4px rgba(0,0,0,0.7);
+}
+
+.btn-salir-juego:hover {
+  opacity: 0.8;
+}
+
+/* ---------- Botón Guardar Partida (Collar) ---------- */
+.save-button-container {
+    position: fixed;
+    bottom: 20px;
+    right: 30px; 
+    z-index: 9000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.1s ease;
+}
+
+.save-button-container:hover {
+    transform: scale(1.03);
+}
+
+.save-button-icon {
+    width: 90px;
+    height: auto;
+    object-fit: contain;
+}
+
+.save-button-text {
+  font-family: 'NewYork', serif;
+  font-size: 14px;
+  font-weight: bold;
+  color: #f7f7f7;
+  text-align: center;
+  margin-top: 4px;
+}
+
+/* ---------- Link Logo (Página Oficial) ---------- */
+.logoInicio-link {
+  position: fixed;
+  bottom: 25px;
+  right: 30px;
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0.8;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  text-decoration: none;
+}
+
+.logoInicio-icon {
+  width: 70px;
+  height: auto;
+  display: block;
+}
+
+.logoInicio-text {
+  display: block;
+  font-family: 'NewYork', serif;
+  font-size: 14px;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
+  margin-top: 5px;
+  text-align: center;
+  transition: color 0.2s ease;
+}
+
+.logoInicio-link:hover {
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+.logoInicio-link:hover .logoInicio-text {
+  color: #ffba5a;
+}
+
+/* =================================================================== */
+/* MODALS                                */
+/* =================================================================== */
+
+/* ---------- Estilo Base de Modal (Consolidado) ---------- */
+.confirm-modal {
+  position: fixed;
+  inset: 0;
+  display: none; /* JS controla esto */
+  align-items: center;
+  justify-content: center;
+  z-index: 11500;
+  font-family: 'NewYork', Arial, sans-serif;
+}
+
+.confirm-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.confirm-modal-content {
+  position: relative;
+  z-index: 11501;
+  width: 420px;
+  max-width: 90%;
+  background: rgba(10, 5, 5, 0.92); /* Fondo rojo oscuro */
+  color: #fff;
+  padding: 28px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+  text-align: center;
+}
+
+.confirm-modal-title {
+  font-family: "Faith Collapsing", 'NewYork', serif;
+  font-size: 32px;
+  color: #fff;
+  text-shadow: 0 0 8px #ffba5a5d; /* Brillo sutil */
+  margin: 0 0 12px 0;
+}
+
+.confirm-modal-text {
+  font-size: 18px;
+  line-height: 1.5;
+  opacity: 0.9;
+  margin: 0 0 28px 0;
+}
+
+.confirm-modal-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+/* Estilo base para los botones del modal */
+.confirm-btn {
+  flex-basis: 120px;
+  padding: 10px 16px;
+  font-size: 16px;
+  font-family: 'NewYork', Arial, sans-serif;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.2s, background-color 0.2s, border-color 0.2s;
+  border: 1px solid rgba(255,255,255,0.4);
+}
+
+.confirm-btn:hover {
+  transform: scale(1.03);
+}
+
+/* Botón "Cancelar" (secundario) */
+.confirm-btn--cancel {
+  background: transparent;
+  color: #fff;
+}
+.confirm-btn--cancel:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Botón "Confirmar" (primario/peligro) */
+/* ¡FIX APLICADO! Esta regla ahora se aplica al botón de "Salir" (azul) 
+   gracias a que eliminaste el estilo en línea del HTML. */
+.confirm-btn--ok {
+  background: #9b2c2c; /* Rojo oscuro */
+  color: #fff;
+  border-color: #9b2c2c;
+}
+.confirm-btn--ok:hover {
+  background: #c53030; /* Rojo más brillante */
+  border-color: #c53030;
+}
+
+/* ---------- Modal Específico: No Session ---------- */
+/* (Usa los estilos base de .confirm-modal) */
+/* Ajuste para el botón de redirección de "No Session" */
+#noSessionModal .confirm-btn--ok {
+  background-color: #b31b1b;
+  border-color: #b31b1b;
+}
+
+/* =================================================================== */
+/* MENU SCREENS                               */
+/* =================================================================== */
+
+/* ---------- MENÚ INICIO 1 (Título y Botones) ---------- */
+#menuInicio1 {
+  text-align: center;
+  color: #2b1414;
+  z-index: 150 !important; /* Encima de menuInicio2 durante la carga */
+}
+
+#titulo {
+  position: fixed;
+  top: 15vh;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 120000; /* Encima del overlay de inicio */
+  opacity: 0;
+  transition: opacity 2200ms cubic-bezier(.2,.8,.2,1) 100ms;
+  pointer-events: none;
+  margin: 0;
+  text-align: center;
+  font-family: 'Faith Collapsing', 'NewYork', serif;
+  font-size: 100px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 12px #ffba5ad2;
+  letter-spacing: 0.02em;
+  user-select: none;
+}
+
+.titulo--visible {
+  opacity: 1 !important;
+}
+
+#menuInicio1 button {
+  font-family: "Faith Collapsing", 'NewYork', serif;
+  color: #2b1414 !important;
+  text-shadow: 0 0 8px #ffba5a5d;
+  background: none;
+  border: none;
+  font-size: 55px;
+  transition: transform 0.2s ease;
+}
+
+#menuInicio1 button:hover {
+  transform: scale(1.07);
+}
+
+/* ---------- MENÚ INICIO 2 (Hojas) ---------- */
+#menuInicio2 {
+  position: fixed;
+  inset: 0;
+  display: none;
+  z-index: 50;
+  pointer-events: auto;
+}
+
+.inicio2-container {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#inicio2_bg_img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 10;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.inicio2-leaf {
+  position: absolute;
+  bottom: -10.5vh;
+  width: 705px; 
+  height: auto;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 180ms ease, filter 200ms ease, opacity 180ms;
+  transform-origin: 50% 100%;
+  z-index: 20;
+  -webkit-user-drag: none;
+  display: block;
+}
+
+.inicio2-leaf-hover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  will-change: opacity;
+  z-index: 21;
+}
+
+.inicio2-leaf.is-hovered .inicio2-leaf-hover {
+  opacity: 1;
+}
+
+.inicio2-leaf:hover {
+  transform: translateY(-6px) scale(1.02);
+}
+
+#inicio2_leaf1 { left: 17.3%; top: -42%; transform: translateX(-50%) rotate(17deg) scale(0.69); }
+#inicio2_leaf2 { left: 60.5%;  top: -51%; transform: translateX(-50%) rotate(-20deg) scale(0.7); }
+#inicio2_leaf3 { left: 78.5%; top: -29%; transform: translateX(-50%) rotate(13deg) scale(0.64); }
+
+.inicio2-leaf.disabled {
+  pointer-events: none;
+  filter: grayscale(40%);
+}
+
+#inicio2_overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 300ms ease;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ---------- MENÚ INICIO 3 (Episodios) ---------- */
+#menuInicio3 {
+  position: fixed;
+  inset: 0;
+  display: none;
+  z-index: 60;
+  pointer-events: auto;
+  align-items: center;
+  justify-content: center;
+}
+
+.inicio3-chapter-img {
+  position: absolute;
+  bottom: 28vh;  
+  width: 315px;  
+  height: auto;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 180ms ease, filter 200ms ease, opacity 180ms;
+  transform-origin: 50% 100%;
+  z-index: 75;
+  -webkit-user-drag: none;
+}
+
+.inicio3-chapter-img:hover {
+   transform: translateY(-6px) scale(1.02);
+}
+
+#inicio3_cap1 { left: 27%; transform: translateX(-50%) rotate(-11deg);}
+#inicio3_cap2 { left: 52%; transform: translateX(-50%) rotate(-4deg);}
+#inicio3_cap3 { left: 77%; transform: translateX(-50%);}
+
+.inicio3-chapter-img.disabled {
+  pointer-events: none;
+}
+
+/* =================================================================== */
+/* IN-GAME ELEMENTS                            */
+/* =================================================================== */
+
+/* ---------- Escenario (Contenedor Principal) ---------- */
+#escenario {
+  display: none;
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  background: url("../img/escena1.png") no-repeat left top;
+  background-size: auto 100%;
+  overflow: hidden;
+  z-index: 2;
+}
+
+/* ---------- Personaje y NPCs ---------- */
+#personaje-contenedor {
+  position: absolute;
+  bottom: 50px;               
+  left: 50%;
+  transform: translateX(-50%);
+  width: 345px;
+  height: 445px;
+  pointer-events: none;
+  user-select: none;
+  z-index: 6;
+}
+
+#personaje {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: 2;
+}
+
+#personajeCamina {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: none;
+  z-index: 3;
+}
+
+#npcContainer { 
+  position: absolute; 
+  inset: 0; 
+  pointer-events: none; 
+  z-index: 10010; 
+}
+
+.npc { 
+  position: absolute; 
+  bottom: 8%; 
+  transform: translateX(-50%); 
+  width: 12%; 
+  max-width: 160px; 
+  pointer-events: none; 
+  opacity: 0; 
+}
+
+.npc img { 
+  display: block; 
+  width: 100%; 
+  height: auto; 
+  user-select: none;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none; 
+}
+
+.npc-inner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  width: 100%;
+}
+
+.npc video {
+  display: block;
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.npc--hidden { 
+  opacity: 0; 
+}
+
+/* ---------- Diálogo (Caja de texto) ---------- */
+/* ¡REGLA CORREGIDA! Tomada de los Overrides */
+#dialogBox {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 5px;
+  width: min(860px, 90%);
+  
+  background-image: url('../img/dialogues_bg.png');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center;
+  color: #24180b;
+  border-radius: 12px;
+  font-family: 'NewYork', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  z-index: 30000;
+  display: none;
+  overflow: visible; /* Permitir que el contenido defina la altura */
+  height: auto; /* Altura automática */
+  min-height: 160px; /* Altura mínima */
+  
+  padding: 20px 30px 40px; /* Padding corregido */
+  font-size: 22px;         
+  line-height: 1.4;
+  box-sizing: border-box;
+  background-clip: padding-box;
+}
+
+#dialogBox #dialogSpeaker {
+  font-weight: 700;
+  margin-bottom: 8px;
+  font-size: 20px;
+  height: 22px;
+  line-height: 22px;
+  box-sizing: border-box;
+}
+
+/* ¡REGLA CORREGIDA! Tomada de los Overrides */
+#dialogBox #dialogText {
+  white-space: pre-wrap !important; 
+  overflow-wrap: break-word !important;
+  word-break: break-all !important; /* Forzar rotura de palabras largas */
+  font-size: 20px;
+  min-height: 36px;
+  max-height: calc(100% - 84px); /* Altura original (referencia) */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 18px 8px 18px;
+  box-sizing: border-box;
+
+  /* Ocultar scrollbar */
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+#dialogBox #dialogText::-webkit-scrollbar {
+  display: none;
+}
+
+/* ¡REGLA CORREGIDA! Tomada de los Overrides */
+#dialogBox #dialogHint {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  font-size: 17px;
+  opacity: 0.95;
+  margin: 0;
+  text-align: center;
+  height: auto;
+  line-height: 18px;
+  width: calc(100% - 72px);
+  pointer-events: none;
+  color: #24180b;
+  background: transparent;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Botones dentro del diálogo (si se usan) */
+#dialogBox button,
+.dialogo button,
+#dialogBox .dialog-button,
+.dialogo .dialog-button {
+  font-family: 'NewYork', Arial, sans-serif;
+  background: none;
+  color: #24180b;
+  border: none;
+  text-shadow: none;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+/* ---------- Mensajes de Interacción (E) ---------- */
+/* ¡REGLA CORREGIDA! Tomada de los Overrides y consolidada */
+#mensajeE,
+#mensajeE_slides {
+  font-family: "NewYork", Arial, sans-serif !important;
+  font-size: 24px !important;
+  font-weight: 700 !important;
+  color: #fff !important;
+  
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  
+  padding: 6px 12px !important;
+  pointer-events: none !important;
+  
+  /* Posicionamiento y estado inicial */
+  position: fixed;
+  display: none;
+  z-index: 9998;
+  white-space: nowrap;
+  background-clip: padding-box !important;
+}
+
+/* Ocultar pseudo-elementos (si los hubiera) */
+#mensajeE::before, #mensajeE::after,
+#mensajeE_slides::before, #mensajeE_slides::after {
+  content: none !important;
+  display: none !important;
+  background: transparent !important;
+}
+
+/* Posicionamiento específico para #mensajeE (JS lo maneja) */
+#mensajeE {
+  transform: translateX(-50%);
+}
+
+/* Posicionamiento específico para #mensajeE_slides */
+#mensajeE_slides {
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+}
